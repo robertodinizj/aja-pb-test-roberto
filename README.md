@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clínica Aurora · Desafio Product Builder (AJA)
 
-## Getting Started
+Por **Roberto Diniz**. Duas telas para a Dra. Helena: entender o mês em 1 minuto e agir sobre o maior problema achado nos dados.
 
-First, run the development server:
+**Links:** [Vercel](LINK_VERCEL) · [Figma](https://www.figma.com/design/aLuvqS5xWVgnYies0Qrybw) · [GitHub](https://github.com/robertodinizj/aja-pb-test-roberto)
 
+## O problema que escolhi
+A Helena tem **R$ 64,1 mil em consultas já realizadas e não pagas**: 42 atendimentos de 34 pacientes, sem forma de pagamento registrada. Isso equivale a 45% do faturamento de novembro, e R$ 41,3 mil estão parados há mais de 30 dias.
+
+Priorizei por **valor em jogo × certeza × facilidade de agir**:
+- **Valor:** é o maior número isolado da base.
+- **Certeza:** é serviço já entregue, com produto já aplicado. Faltas e cancelamentos (cerca de R$ 55 mil por mês) são receita possível, mas nem todo horário vazio viraria dinheiro.
+- **Ação imediata:** dá para cobrar hoje, da própria tela. E 19 dos 34 devedores já têm consulta marcada, então dá para cobrar no balcão.
+
+Faltas ficam como próximo passo (confirmação automática na véspera).
+
+## Decisões no dashboard
+- Uma frase-resumo no topo responde à pergunta dela ("novembro foi mais fraco?") antes de qualquer gráfico, seguida da leitura **volume × ticket**: em novembro ela atendeu 10% menos, mas o ticket subiu 4,5%. O problema é volume, não preço.
+- O porquê está no gráfico por origem: a receita por **Indicação caiu 55%** (R$ 58,6 mil → R$ 26,5 mil).
+- Período padrão: "Novembro (último mês fechado)". Dezembro só se compara no **mesmo período (1 a 11)**; comparar o mês parcial com o mês cheio daria uma queda falsa.
+- Faturamento segue a regra do desafio (realizadas e pagas). O não pago virou alerta em **âmbar (atenção, não erro)** que leva à Tela 2.
+- Abaixo da dobra: agenda com o número da visita de cada paciente (1ª vez, 2ª...), taxa de retorno (72%) e o melhor canal de aquisição (Instagram, pela origem da primeira consulta).
+- Ficaram de fora de propósito: lista completa de consultas, filtros avançados e login. **Despesas e lucro líquido** não existem nos dados; com eles (e o gasto por canal) o dashboard passa a mostrar lucro e custo por paciente.
+
+## Design
+- Material Design 3, esquema tonal gerado da cor-semente #00696D, com uma cor de atenção (âmbar) harmonizada. Outfit nos títulos e números, Poppins no texto.
+- Estrutura pelos 5 planos de Garrett, heurísticas de Nielsen e Gestalt documentadas no [documento de UX](https://claude.ai/artifact/WVp9ebbeXcz71FCHp2B1Gc).
+- Responsivo: 1440 px de referência, navigation rail no desktop e barra inferior no celular.
+- Acessibilidade (WCAG 2.x AA): contraste conferido, variação sempre com seta + texto, foco visível, gráficos com tabela equivalente para leitor de tela, diálogos nativos e "Pular para o conteúdo". Auditoria automática com axe-core: 0 violações.
+
+## Como usei IA
+[REVISAR ANTES DE ENVIAR: descreva com suas palavras.]
+Usei o Claude (Anthropic) como par de trabalho, decidindo cada etapa: ele conferiu os números do rascunho contra o dados.json, gerou a paleta M3, montou o documento de UX, os componentes e o dashboard no Figma pelo conector e escreveu o código Next.js. As decisões de problema, design system, cores, navegação, escopo e o que ficou de fora foram minhas.
+
+## Rodar localmente
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router) + Tailwind CSS 4. Os cálculos estão em `src/lib/metrics.ts`. Ações de cobrança são simuladas (sem envio real, Pix de exemplo) e o estado fica no navegador.
