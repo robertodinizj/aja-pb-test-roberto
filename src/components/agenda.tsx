@@ -268,7 +268,9 @@ function FichaPaciente({ consulta, todas, hoje, min, max, onFechar, onRemarcar, 
           )}
           <section aria-labelledby="ficha-hist" className="flex flex-col gap-2">
             <h3 id="ficha-hist" className="text-label-lg font-medium">Histórico</h3>
-            <ul className="flex flex-col gap-1">{hist.filter((c) => c.status !== "agendada").map((c) => <Linha key={c.id} c={c} />)}</ul>
+            {hist.some((c) => c.status !== "agendada")
+              ? <ul className="flex flex-col gap-1">{hist.filter((c) => c.status !== "agendada").map((c) => <Linha key={c.id} c={c} />)}</ul>
+              : <p className="rounded-xl bg-surface-lowest px-3 py-2 text-body-sm text-on-surface-variant">Primeira vez na clínica: ainda sem histórico.</p>}
           </section>
         </div>
       )}
