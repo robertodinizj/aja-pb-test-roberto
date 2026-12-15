@@ -2,7 +2,7 @@
 
 Por **Roberto Diniz**. Duas telas para a Dra. Helena: entender o mês em 1 minuto e agir sobre o maior problema achado nos dados.
 
-**Links:** [Vercel](LINK_VERCEL) · [Figma](https://www.figma.com/design/aLuvqS5xWVgnYies0Qrybw) · [GitHub](https://github.com/robertodinizj/aja-pb-test-roberto)
+**Links:** [Vercel](https://aja-pb-test-roberto.vercel.app) · [Figma](https://www.figma.com/design/aLuvqS5xWVgnYies0Qrybw) · [GitHub](https://github.com/robertodinizj/aja-pb-test-roberto)
 
 ## O problema que escolhi
 A Helena tem **R$ 64,1 mil em consultas já realizadas e não pagas**: 42 atendimentos de 34 pacientes, sem forma de pagamento registrada. Isso equivale a 45% do faturamento de novembro, e R$ 41,3 mil estão parados há mais de 30 dias.
@@ -19,18 +19,18 @@ Faltas ficam como próximo passo (confirmação automática na véspera).
 - O porquê está no gráfico por origem: a receita por **Indicação caiu 55%** (R$ 58,6 mil → R$ 26,5 mil).
 - Período padrão: "Novembro (último mês fechado)". Dezembro só se compara no **mesmo período (1 a 11)**; comparar o mês parcial com o mês cheio daria uma queda falsa.
 - Faturamento segue a regra do desafio (realizadas e pagas). O não pago virou alerta em **âmbar (atenção, não erro)** que leva à Tela 2.
-- Abaixo da dobra: agenda com o número da visita de cada paciente (1ª vez, 2ª...), taxa de retorno (72%) e o melhor canal de aquisição (Instagram, pela origem da primeira consulta).
+- Abaixo da dobra: agenda do dia por profissional (qualquer data, com o número da visita de cada paciente). Cada consulta abre a ficha do paciente, com remarcar e cancelar em dois cliques. Também: taxa de retorno (72%) e o melhor canal de aquisição (Instagram, pela origem da primeira consulta). Os nomes dos pacientes são fictícios, gerados a partir dos códigos do dados.json.
 - Ficaram de fora de propósito: lista completa de consultas, filtros avançados e login. **Despesas e lucro líquido** não existem nos dados; com eles (e o gasto por canal) o dashboard passa a mostrar lucro e custo por paciente.
 
 ## Design
-- Material Design 3, esquema tonal gerado da cor-semente #00696D, com uma cor de atenção (âmbar) harmonizada. Outfit nos títulos e números, Poppins no texto.
+- Base Material Design 3 com paleta neutra: a cor só aparece quando carrega significado (vermelho = queda, verde = alta, âmbar = dinheiro a receber). Valores em dinheiro no formato de extrato bancário. Outfit nos títulos e números, Poppins no texto.
 - Estrutura pelos 5 planos de Garrett, heurísticas de Nielsen e Gestalt documentadas no [documento de UX](https://claude.ai/artifact/WVp9ebbeXcz71FCHp2B1Gc).
 - Responsivo: 1440 px de referência, navigation rail no desktop e barra inferior no celular.
 - Acessibilidade (WCAG 2.x AA): contraste conferido, variação sempre com seta + texto, foco visível, gráficos com tabela equivalente para leitor de tela, diálogos nativos e "Pular para o conteúdo". Auditoria automática com axe-core: 0 violações.
 
 ## Como usei IA
 [REVISAR ANTES DE ENVIAR: descreva com suas palavras.]
-Usei o Claude (Anthropic) como par de trabalho, decidindo cada etapa: ele conferiu os números do rascunho contra o dados.json, gerou a paleta M3, montou o documento de UX, os componentes e o dashboard no Figma pelo conector e escreveu o código Next.js. As decisões de problema, design system, cores, navegação, escopo e o que ficou de fora foram minhas.
+Usei o Claude (Anthropic) como par de trabalho, decidindo cada etapa: ele conferiu os números do rascunho contra o dados.json, gerou a paleta M3, montou o documento de UX, os componentes no Figma, exportou as telas em SVG com camadas nomeadas e escreveu o código Next.js. As decisões de problema, design system, cores, navegação, escopo e o que ficou de fora foram minhas.
 
 ## Rodar localmente
 ```bash
