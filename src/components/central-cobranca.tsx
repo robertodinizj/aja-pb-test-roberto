@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { brl, dataBR, diaSemana, mil } from "@/lib/format";
+import { brl, dataBR, diaSemana, mil, pct } from "@/lib/format";
 import type { Faixa, ItemAReceber } from "@/lib/metrics";
 import { Icon } from "./icon";
 import { Badge, btnClass } from "./ui";
 
 type Estado = "pendente" | "cobrado" | "pago";
 type Ordem = "valor" | "idade";
-const CHAVE = "aurora:cobranca:v1";
+const CHAVE = "aurora:cobranca:v2";
+const brlCent = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 }).split(",");
 
 const FAIXA_COR: Record<Faixa, string> = {
   "0-15": "bg-surface-highest",
@@ -16,7 +17,8 @@ const FAIXA_COR: Record<Faixa, string> = {
   "60+": "bg-warning",
 };
 
-export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPacientes, abrirPaciente }: {
+export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPacientes, abrirPaciente, faturamentoNovembro }: {
+  faturamentoNovembro: number;
   itens: ItemAReceber[];
   faixas: { id: Faixa; nome: string; valor: number; qtd: number }[];
   porProf: [string, { valor: number; qtd: number }][];
@@ -74,21 +76,50 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={btnClass("filled")} disabled={!lote.length} onClick={() => setConfirmarLote(true)}>
-          <Icon name="done_all" size={18} />
-          Cobrar todos acima de 30 dias ({lote.length})
-        </button>
-        {recebido > 0 && (
-          <p className="text-body-md text-on-surface-variant" role="status">
-            Já marcado como pago: <strong className="text-on-surface">{brl(recebido)}</strong> · em aberto: {brl(totalAberto)}
-          </p>
-        )}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section aria-labelledby="t-total" data-camada="Card · Total a receber" className="flex flex-col gap-5 rounded-3xl bg-warning-container p-5 text-on-warning-container shadow-soft sm:p-7 lg:col-span-8">
+          <h2 id="t-total" className="flex items-center gap-2 text-label-lg"><Icon name="schedule" size={20} className="text-warning" />Em aberto de consultas já feitas</h2>
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+            <p className="font-display font-medium tracking-tight tabular-nums" aria-live="polite">
+              <span className="text-[2.75rem] leading-none sm:text-[3.5rem]">{brlCent(totalAberto)[0]}</span><span className="text-[1.5rem] opacity-70">,{brlCent(totalAberto)[1]}</span>
+            </p>
+            <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/60 py-1 pl-2 pr-3 text-label-lg font-medium">
+              {pct(totalAberto / faturamentoNovembro, false)} <span className="font-normal">do faturamento de novembro</span>
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              ["Parado há +30 dias", mil(abertos.filter((i) => i.dias > 30).reduce((s, i) => s + i.valor, 0))],
+              ["Pacientes devendo", String(new Set(abertos.map((i) => i.paciente)).size)],
+              ["Consultas", String(abertos.length)],
+              ["Já recebido aqui", brl(recebido)],
+            ].map(([k, v]) => (
+              <div key={k} className="flex flex-col rounded-2xl bg-white/60 p-3">
+                <dd className="font-display text-title-lg font-medium tabular-nums">{v}</dd>
+                <dt className="order-first text-label-sm">{k}</dt>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <button type="button" className={btnClass("filled")} disabled={!lote.length} onClick={() => setConfirmarLote(true)}>
+              <Icon name="done_all" size={18} />
+              Cobrar todos acima de 30 dias ({lote.length})
+            </button>
+          </div>
+        </section>
+        <section aria-labelledby="t-balcao" data-camada="Card · Cobrar no balcão" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7 lg:col-span-4">
+          <h2 id="t-balcao" className="flex items-center gap-2 text-label-lg text-on-surface-variant"><Icon name="event" size={20} />Cobrar no balcão</h2>
+          <p className="flex items-baseline gap-2 font-display tabular-nums"><span className="text-[2.75rem] font-medium leading-none">{comConsulta}</span><span className="text-body-md text-on-surface-variant">de {totalPacientes} pacientes</span></p>
+          <p className="text-body-md">já têm consulta marcada. Dá para cobrar antes do próximo atendimento, sem precisar de mensagem.</p>
+          <button type="button" className={btnClass("tonal", "mt-auto w-fit")} onClick={() => { setFiltro("consulta"); document.getElementById("t-lista")?.scrollIntoView({ behavior: "smooth" }); }}>
+            <Icon name="arrow_forward" size={18} />Ver esses pacientes
+          </button>
+        </section>
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <section aria-labelledby="t-idade" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-6 shadow-soft sm:p-7 xl:col-span-8">
-          <h2 id="t-idade" className="font-display text-title-lg font-medium">Há quanto tempo o dinheiro está parado</h2>
+        <section aria-labelledby="t-idade" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-6 xl:col-span-8">
+          <h2 id="t-idade" className="font-display text-[1.0625rem] font-medium leading-6">Há quanto tempo o dinheiro está parado</h2>
           <div aria-hidden className="flex h-4 overflow-hidden rounded-full">
             {faixas.map((f) => <div key={f.id} className={FAIXA_COR[f.id]} style={{ width: `${(f.valor / totalGeral) * 100}%` }} />)}
           </div>
@@ -102,8 +133,8 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
             ))}
           </ul>
         </section>
-        <section aria-labelledby="t-prof" className="flex flex-col gap-3 rounded-3xl bg-surface-lowest p-6 shadow-soft sm:p-7 xl:col-span-4">
-          <h2 id="t-prof" className="font-display text-title-lg font-medium">Por profissional</h2>
+        <section aria-labelledby="t-prof" className="flex flex-col gap-3 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-6 xl:col-span-4">
+          <h2 id="t-prof" className="font-display text-[1.0625rem] font-medium leading-6">Por profissional</h2>
           <ul className="flex flex-col gap-3">
             {porProf.map(([n, v]) => (
               <li key={n} className="flex flex-col gap-1">
@@ -116,17 +147,10 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
         </section>
       </div>
 
-      <section className="flex items-start gap-3 rounded-3xl bg-tertiary-container p-5 text-on-tertiary-container sm:items-center sm:px-7" aria-label="Dica">
-        <Icon name="lightbulb" />
-        <p className="flex-1 text-body-md">
-          <strong>{comConsulta} dos {totalPacientes} pacientes</strong> já têm consulta marcada. Dá para cobrar no balcão, antes do atendimento.
-        </p>
-        <button type="button" className={btnClass("text", "text-on-tertiary-container")} onClick={() => setFiltro("consulta")}>Ver esses pacientes</button>
-      </section>
 
       <section aria-labelledby="t-lista" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h2 id="t-lista" className="font-display text-title-lg font-medium">Consultas a cobrar <span className="font-normal text-on-surface-variant">({visiveis.length})</span></h2>
+          <h2 id="t-lista" className="font-display text-[1.0625rem] font-medium leading-6">Consultas a cobrar <span className="font-normal text-on-surface-variant">({visiveis.length})</span></h2>
           <label className="flex items-center gap-2 text-body-md">
             Ordenar por
             <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} className="h-10 rounded-full bg-surface-container px-4">
@@ -152,7 +176,11 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
           {visiveis.map((i) => {
             const s = st(i.id);
             return (
-              <li key={i.id} className={`grid grid-cols-1 gap-3 py-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7rem_auto] md:items-center ${s === "pago" ? "opacity-60" : ""}`}>
+              <li key={i.id} className={`grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 py-3 md:grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,0.8fr)_7rem_auto] md:items-center ${s === "pago" ? "opacity-60" : ""}`}>
+                <span className={`row-span-4 flex size-14 flex-col items-center justify-center rounded-xl md:row-span-1 ${i.dias > 60 ? "bg-warning text-white" : i.dias > 30 ? "bg-warning-container text-on-warning-container" : "bg-surface-container text-on-surface"}`}>
+                  <span className="font-display text-title-lg font-medium leading-6 tabular-nums">{i.dias}</span>
+                  <span className="text-label-sm">dias</span>
+                </span>
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2 text-label-lg">
                     {i.paciente}
@@ -161,7 +189,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
                   <span className="text-body-sm text-on-surface-variant">{i.procedimento} · {i.profissional} · atendido em {dataBR(i.data)}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={i.dias > 30 ? "attention" : "neutral"} icon="schedule">Há {i.dias} dias</Badge>
+                  {s === "pendente" && <span className="text-body-sm text-on-surface-variant">Ainda não cobrado</span>}
                   {s === "cobrado" && <Badge tone="positive" icon="send">Cobrado</Badge>}
                   {s === "pago" && <Badge tone="positive" icon="check">Pago</Badge>}
                 </div>
@@ -169,7 +197,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
                 <div className="flex gap-1 md:justify-end">
                   {s !== "pago" ? (
                     <>
-                      <button type="button" className={btnClass("tonal")} onClick={() => setCobrando(i.paciente)}>
+                      <button type="button" className={btnClass("filled", "h-9")} onClick={() => setCobrando(i.paciente)}>
                         <Icon name="send" size={18} />Cobrar<span className="sr-only"> {i.paciente}, {brl(i.valor)}</span>
                       </button>
                       <button type="button" className={btnClass("text")} onClick={() => marcar([i.id], "pago", `${i.paciente}: ${brl(i.valor)} marcado como pago.`)}>
