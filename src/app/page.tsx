@@ -28,10 +28,13 @@ export default function Page({ searchParams }: PageProps<"/">) {
 
 async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const sp = await searchParams;
-  const mes: Mes = (MESES as readonly string[]).includes(String(sp.mes)) && sp.mes !== "2026-10" ? (sp.mes as Mes) : "2026-11";
+  const valido = (m: unknown): m is Mes => (MESES as readonly string[]).includes(String(m));
+  const mes: Mes = valido(sp.mes) ? sp.mes : "2026-11";
   const emCurso = mesEmCurso(mes);
-  const comparar: Comparar = emCurso ? "periodo" : sp.comparar === "periodo" ? "periodo" : "anterior";
-  const ant = mesAnterior(mes)!;
+  // Comparação com qualquer outro mês da base (padrão: o mês anterior).
+  const ant: Mes = valido(sp.com) && sp.com !== mes ? sp.com : (mesAnterior(mes) ?? "2026-11");
+  const algumEmCurso = emCurso || mesEmCurso(ant);
+  const comparar: Comparar = algumEmCurso ? "periodo" : sp.comparar === "periodo" ? "periodo" : "anterior";
   const ateDia = comparar === "periodo" ? DIA_HOJE : undefined;
 
   const a = resumoMes(mes, ateDia);
@@ -79,7 +82,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
   // Quem cobrar primeiro: urgência = valor ponderado pelo tempo parado
   const urgentes = [...devs].sort((x, y) => y.valor * (1 + y.maisAntiga / 30) - x.valor * (1 + x.maisAntiga / 30)).slice(0, 6);
 
-  const url = (m: string, c: Comparar) => `/?mes=${m}&comparar=${c}`;
+  const url = (m: string, c: Comparar, com?: string) => `/?mes=${m}&comparar=${c}${com ? `&com=${com}` : ""}`;
   const sinal = (v: number) => (v < 0 ? "text-error" : v > 0 ? "text-success" : "text-on-surface-variant");
   const seta = (v: number) => (v < 0 ? "↓" : v > 0 ? "↑" : "→");
   const [reais, centavos] = brlCentavos(a.faturamento).split(",");
@@ -94,7 +97,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
           <h1 className="font-display text-[1.75rem] font-medium leading-9 tracking-tight">{emCurso ? `${NAtual} até agora` : NAtual}</h1>
         </div>
         <SeletorPeriodo atual={mes} opcoes={[
-          { valor: "2026-11", rotulo: "Novembro", detalhe: "último mês fechado", href: url("2026-11", comparar) },
+          { valor: "2026-10", rotulo: "Outubro", detalhe: "primeiro mês da base", href: url("2026-10", "anterior") },
+          { valor: "2026-11", rotulo: "Novembro", detalhe: "último mês fechado", href: url("2026-11", "anterior") },
           { valor: "2026-12", rotulo: "Dezembro", detalhe: `em curso, até ${dataBR(HOJE)}`, href: url("2026-12", "periodo") },
         ]} />
       </header>
@@ -104,10 +108,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         <section aria-labelledby="t-fat" data-camada="Card · Faturamento" className="flex flex-col gap-5 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7 lg:col-span-8">
           <header className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="t-fat" className="flex items-center gap-2 text-label-lg text-on-surface-variant"><Icon name="payments" size={20} />Faturado em {nomeMes(mes)}{recorte}</h2>
-            <SeletorPeriodo id="comparar" titulo="Comparar com" compacto atual={comparar} opcoes={[
-              ...(emCurso ? [] : [{ valor: "anterior", rotulo: NomeMes(ant), detalhe: "mês inteiro", href: url(mes, "anterior") }]),
-              { valor: "periodo", rotulo: `1 a ${DIA_HOJE} de ${nAnt}`, detalhe: "mesmo período", href: url(mes, "periodo") },
-            ]} />
+            <SeletorPeriodo id="comparar" titulo="Comparar com" compacto atual={`${ant}|${comparar}`} opcoes={MESES.filter((m) => m !== mes).flatMap((m) => [
+              ...(emCurso || mesEmCurso(m) ? [] : [{ valor: `${m}|anterior`, rotulo: NomeMes(m), detalhe: "mês inteiro", href: url(mes, "anterior", m) }]),
+              { valor: `${m}|periodo`, rotulo: `1 a ${DIA_HOJE} de ${nomeMes(m)}`, detalhe: mesEmCurso(m) ? "dezembro até hoje" : "mesmo período", href: url(mes, "periodo", m) },
+            ])} />
           </header>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <p className="font-display font-medium tracking-tight tabular-nums">
@@ -139,12 +143,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
             <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-1.5 text-label-md">
               {vVol < 0 && vTic > 0 ? <>Menos atendimentos <span className="text-error">↓</span>, cada um rendeu mais <span className="text-success">↑</span></> : vVol > 0 && vTic < 0 ? <>Mais atendimentos <span className="text-success">↑</span>, de menor valor <span className="text-error">↓</span></> : <>Volume e ticket {vVol >= 0 ? "subiram" : "caíram"} juntos</>}
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-1.5 text-label-md">
+            {quedaOrigem.d < 0 && <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-1.5 text-label-md">
               {quedaOrigem.o} <span className="font-medium text-error">↓ {mil(Math.abs(quedaOrigem.d))}</span>
-            </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-1.5 text-label-md">
+            </li>}
+            {altaOrigem.d > 0 && <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-low px-3 py-1.5 text-label-md">
               {altaOrigem.o} <span className="font-medium text-success">↑ {mil(Math.abs(altaOrigem.d))}</span>
-            </li>
+            </li>}
           </ul>
         </section>
 
@@ -173,8 +177,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
           <Legenda itens={[
             { cor: "bg-primary", texto: `${NAtual}` },
             { cor: "bg-tertiary", texto: `${NomeMes(ant)} (comparação)` },
-            ...(mes !== "2026-12" ? [{ cor: "bg-surface-highest", texto: ateDia ? "Dezembro (1 a 11)" : "Dezembro realizado" }] : [{ cor: "bg-surface-highest", texto: "Outubro" }]),
-            ...(!ateDia ? [{ cor: "", texto: "Dezembro previsto", tracejado: true }] : []),
+            ...MESES.filter((m) => m !== mes && m !== ant).map((m) => ({ cor: "bg-surface-highest", texto: mesEmCurso(m) ? (ateDia ? `Dezembro (1 a ${DIA_HOJE})` : "Dezembro realizado") : NomeMes(m) })),
+            ...(!ateDia && !emCurso ? [{ cor: "", texto: "Dezembro previsto", tracejado: true }] : []),
           ]} />
           <GraficoMeses barras={barras} legenda={`Faturamento por mês${recorte}`} />
         </Card>
@@ -295,7 +299,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
             </div>
             <ul className="flex flex-col gap-2 text-body-sm">
               <li className="flex items-center gap-2 rounded-2xl bg-success-container px-3 py-2 text-on-success-container"><Icon name="groups" size={18} /><span><b className="font-medium">{maiorRetorno.nome}</b> fideliza mais: {pct(maiorRetorno.retorno, false)} voltaram</span></li>
-              <li className="flex items-center gap-2 rounded-2xl bg-error-container px-3 py-2 text-on-error-container"><Icon name="trending_down" size={18} /><span><b className="font-medium">{quedaOrigem.o}</b> trouxe {mil(Math.abs(quedaOrigem.d))} a menos em {nomeMes(mes)}</span></li>
+              {quedaOrigem.d < 0 && <li className="flex items-center gap-2 rounded-2xl bg-error-container px-3 py-2 text-on-error-container"><Icon name="trending_down" size={18} /><span><b className="font-medium">{quedaOrigem.o}</b> trouxe {mil(Math.abs(quedaOrigem.d))} a menos em {nomeMes(mes)}{recorte} que em {nAnt}</span></li>}
             </ul>
           </div>
           <div className="overflow-x-auto @4xl:col-span-8">

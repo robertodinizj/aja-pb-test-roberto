@@ -15,9 +15,9 @@ Priorizei por **valor em jogo × certeza × facilidade de agir**:
 Faltas ficam como próximo passo (confirmação automática na véspera).
 
 ## Decisões no dashboard
-- Uma frase-resumo no topo responde à pergunta dela ("novembro foi mais fraco?") antes de qualquer gráfico, seguida da leitura **volume × ticket**: em novembro ela atendeu 10% menos, mas o ticket subiu 4,5%. O problema é volume, não preço.
+- O topo responde à pergunta dela ("novembro foi mais fraco?") no formato de extrato de banco: **R$ 143.914,00, ↘ −6,5% vs outubro**, com setas e etiquetas curtas no lugar de texto. A leitura **volume × ticket** vem junto: ela atendeu 10% menos, mas o ticket subiu 4,5%. O problema é volume, não preço.
 - O porquê está no gráfico por origem: a receita por **Indicação caiu 55%** (R$ 58,6 mil → R$ 26,5 mil).
-- Período padrão: "Novembro (último mês fechado)". Dezembro só se compara no **mesmo período (1 a 11)**; comparar o mês parcial com o mês cheio daria uma queda falsa.
+- Período padrão: "Novembro (último mês fechado)". O período de visualização fica no topo; a comparação fica dentro do card que compara (**"Comparar com"**), e aceita **qualquer outro mês**, inteiro ou no mesmo recorte de dias. Com mais histórico, o mesmo seletor recebe "mesmo mês do ano passado" e intervalos personalizados; a base começa em outubro/2026, por isso ainda não há ano anterior. Mês em curso só se compara no **mesmo período (1 a 11)**: comparar um mês parcial com um mês cheio daria uma queda falsa.
 - Faturamento segue a regra do desafio (realizadas e pagas). O não pago virou alerta em **âmbar (atenção, não erro)** que leva à Tela 2.
 - Abaixo da dobra: agenda do dia por profissional (qualquer data, com o número da visita de cada paciente). Cada consulta abre a ficha do paciente, com remarcar e cancelar em dois cliques. Também: taxa de retorno (72%) e o melhor canal de aquisição (Instagram, pela origem da primeira consulta). Os nomes dos pacientes são fictícios, gerados a partir dos códigos do dados.json.
 - Ficaram de fora de propósito: lista completa de consultas, filtros avançados e login. **Despesas e lucro líquido** não existem nos dados; com eles (e o gasto por canal) o dashboard passa a mostrar lucro e custo por paciente.
