@@ -20,8 +20,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <div className="flex min-h-dvh flex-col sm:flex-row">
           <NavRail />
-          <main id="conteudo" className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-12 sm:pt-8">
-            <div className="mx-auto max-w-[1312px]">{children}</div>
+          <main id="conteudo" className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-8 sm:pb-12 sm:pt-8 2xl:px-12">
+            <div className="w-full">{children}</div>
           </main>
         </div>
       </body>

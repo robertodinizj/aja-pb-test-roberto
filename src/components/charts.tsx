@@ -1,4 +1,4 @@
-import { mil } from "@/lib/metrics";
+import { mil } from "@/lib/format";
 
 export type Barra = { rotulo: string; valor: number; previsto?: number; papel: "selecionado" | "comparacao" | "outro"; nota?: string };
 const COR = { selecionado: "bg-primary", comparacao: "bg-tertiary", outro: "bg-surface-highest" } as const;

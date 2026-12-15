@@ -17,8 +17,29 @@ export type Consulta = {
   origem: string;
 };
 
+// Nomes fictícios no lugar de "Paciente 036": gerados de forma determinística a partir do código.
+const PRIMEIROS = ["Ana", "Beatriz", "Camila", "Daniela", "Eduarda", "Fernanda", "Gabriela", "Helena", "Isabela", "Juliana", "Larissa", "Mariana", "Natália", "Olívia", "Patrícia", "Renata", "Sofia", "Tatiane", "Vanessa", "Yasmin", "Bruno", "Carlos", "Diego", "Felipe", "Gustavo", "Henrique", "Igor", "João", "Lucas", "Marcelo", "Rodrigo", "Thiago", "Alice", "Bianca", "Clara", "Elisa", "Flávia", "Lívia", "Luana", "Manuela"];
+const SOBRENOMES = ["Albuquerque", "Barbosa", "Cardoso", "Costa", "Duarte", "Fernandes", "Freitas", "Gomes", "Lima", "Macedo", "Martins", "Melo", "Moura", "Nogueira", "Oliveira", "Pereira", "Queiroz", "Ramos", "Ribeiro", "Rocha", "Santana", "Teixeira", "Vieira", "Xavier"];
+const NOME_PACIENTE = new Map<string, string>();
+{
+  const usados = new Set<string>();
+  const codigos = [...new Set((raw.consultas as Consulta[]).map((c) => c.paciente))].sort();
+  codigos.forEach((cod, i) => {
+    let k = 0, nome = "";
+    do { const j = i * 37 + k; nome = `${PRIMEIROS[j % PRIMEIROS.length]} ${SOBRENOMES[Math.floor(j / PRIMEIROS.length) % SOBRENOMES.length]}`; k++; } while (usados.has(nome) && k < PRIMEIROS.length * SOBRENOMES.length);
+    usados.add(nome);
+    NOME_PACIENTE.set(cod, nome);
+  });
+}
+/** Telefone fictício (não real) só para a demonstração de contato. */
+export const telefoneFicticio = (nome: string) => {
+  let h = 0; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) % 100000000;
+  const n = String(90000000 + (h % 9999999)).padStart(8, "0");
+  return `(85) 9${n.slice(0, 4)}-${n.slice(4)}`;
+};
+
 export const CONSULTAS: Consulta[] = (raw.consultas as Consulta[])
-  .slice()
+  .map((c) => ({ ...c, paciente: NOME_PACIENTE.get(c.paciente) ?? c.paciente }))
   .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
 
 /** "Hoje" nos dados do desafio. */
@@ -183,11 +204,12 @@ export function devedores() {
   return [...r.values()].sort((a, b) => b.valor - a.valor);
 }
 
-// Formatação pt-BR
-export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-export const mil = (n: number) => `R$ ${(n / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mil`;
-export const pct = (n: number, sinal = true) =>
-  `${sinal && n > 0 ? "+" : ""}${(n * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: Math.abs(n) < 0.1 ? 1 : 0 })}%`.replace("-", "−");
-export const dataBR = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-export const diaSemana = (iso: string) => DIAS_SEMANA[new Date(iso + "T12:00:00Z").getUTCDay()];
+export { brl, mil, pct, dataBR, diaSemana, brlCentavos } from "./format";
+
+
+/** Consultas no formato que a agenda (cliente) usa, com o número da visita. */
+export function consultasAgenda() {
+  const n = numeroDaVisita();
+  return CONSULTAS.map((c) => ({ id: c.id, data: c.data, hora: c.hora, paciente: c.paciente, procedimento: c.procedimento, profissional: c.profissional, valor: c.valor, status: c.status, pago: c.pago, origem: c.origem, visita: n.get(c.id) ?? 1 }));
+}
+export type ConsultaAgenda = ReturnType<typeof consultasAgenda>[number];

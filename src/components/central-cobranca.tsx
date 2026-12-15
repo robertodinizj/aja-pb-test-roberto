@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { brl, dataBR, diaSemana, mil, type Faixa, type ItemAReceber } from "@/lib/metrics";
+import { brl, dataBR, diaSemana, mil } from "@/lib/format";
+import type { Faixa, ItemAReceber } from "@/lib/metrics";
 import { Icon } from "./icon";
 import { Badge, btnClass } from "./ui";
 
