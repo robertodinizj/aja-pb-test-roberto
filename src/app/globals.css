@@ -1,37 +1,41 @@
 @import "tailwindcss";
 
-/* Material 3 · esquema Tonal Spot gerado da cor-semente #00696D (material-color-utilities).
-   "warning" é cor customizada harmonizada (âmbar) para atenção: dinheiro a receber. */
+/* Base neutra inspirada no Material 3, com cor usada só quando carrega significado:
+   erro/queda (vermelho), alta (verde), atenção (âmbar: dinheiro a receber). */
 :root {
-  --md-sys-color-primary: #00696d;
+  --md-sys-color-primary: #1c1c1e;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #9cf1f5;
-  --md-sys-color-on-primary-container: #004f52;
-  --md-sys-color-secondary: #4a6364;
-  --md-sys-color-secondary-container: #cce8e9;
-  --md-sys-color-on-secondary-container: #324b4c;
-  --md-sys-color-tertiary: #4e5f7d;
-  --md-sys-color-tertiary-container: #d5e3ff;
-  --md-sys-color-on-tertiary-container: #364764;
-  --md-sys-color-error: #ba1a1a;
-  --md-sys-color-error-container: #ffdad6;
-  --md-sys-color-on-error-container: #93000a;
+  --md-sys-color-primary-container: #e8e8e5;
+  --md-sys-color-on-primary-container: #1c1c1e;
+  --md-sys-color-secondary: #55554f;
+  --md-sys-color-secondary-container: #ececea;
+  --md-sys-color-on-secondary-container: #1c1c1e;
+  --md-sys-color-tertiary: #8a8a84;
+  --md-sys-color-tertiary-container: #eef0f4;
+  --md-sys-color-on-tertiary-container: #3a4252;
+  --md-sys-color-error: #b42318;
+  --md-sys-color-error-container: #fdecea;
+  --md-sys-color-on-error-container: #7a1a12;
+  --md-sys-color-success: #1f7a3f;
+  --md-sys-color-success-container: #e3f4e8;
+  --md-sys-color-on-success-container: #124a26;
   --md-sys-color-warning: #735c00;
-  --md-sys-color-warning-container: #ffe087;
-  --md-sys-color-on-warning-container: #231a00;
-  --md-sys-color-surface: #f4fbfa;
-  --md-sys-color-on-surface: #161d1d;
-  --md-sys-color-on-surface-variant: #3f4949;
+  --md-sys-color-warning-container: #fff1c2;
+  --md-sys-color-on-warning-container: #3d3000;
+  --md-sys-color-surface: #f3f3f1;
+  --md-sys-color-on-surface: #1c1c1e;
+  --md-sys-color-on-surface-variant: #5c5c57;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #eff5f5;
-  --md-sys-color-surface-container: #e9efef;
-  --md-sys-color-surface-container-high: #e3e9e9;
-  --md-sys-color-surface-container-highest: #dde4e3;
-  --md-sys-color-outline: #6f7979;
-  --md-sys-color-outline-variant: #bec8c9;
-  --md-sys-color-inverse-surface: #2b3232;
-  --md-sys-color-inverse-on-surface: #ecf2f2;
-  --md-sys-color-inverse-primary: #80d4d8;
+  --md-sys-color-surface-container-low: #f7f7f5;
+  --md-sys-color-surface-container: #efefec;
+  --md-sys-color-surface-container-high: #e8e8e5;
+  --md-sys-color-surface-container-highest: #deded9;
+  --md-sys-color-outline: #8a8a84;
+  --md-sys-color-outline-variant: #ececea;
+  --md-sys-color-inverse-surface: #1c1c1e;
+  --md-sys-color-inverse-on-surface: #f3f3f1;
+  --md-sys-color-inverse-primary: #d6d6d2;
+  --shadow-soft: 0 1px 2px rgb(20 20 18 / 0.04), 0 8px 28px rgb(20 20 18 / 0.05);
 }
 
 @theme inline {
@@ -48,6 +52,9 @@
   --color-error: var(--md-sys-color-error);
   --color-error-container: var(--md-sys-color-error-container);
   --color-on-error-container: var(--md-sys-color-on-error-container);
+  --color-success: var(--md-sys-color-success);
+  --color-success-container: var(--md-sys-color-success-container);
+  --color-on-success-container: var(--md-sys-color-on-success-container);
   --color-warning: var(--md-sys-color-warning);
   --color-warning-container: var(--md-sys-color-warning-container);
   --color-on-warning-container: var(--md-sys-color-on-warning-container);
@@ -64,6 +71,9 @@
   --color-inverse-surface: var(--md-sys-color-inverse-surface);
   --color-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
   --color-inverse-primary: var(--md-sys-color-inverse-primary);
+
+  --shadow-soft: var(--shadow-soft);
+  --radius-card: 1.5rem;
 
   --font-display: var(--font-outfit), system-ui, sans-serif;
   --font-sans: var(--font-poppins), system-ui, sans-serif;
@@ -135,4 +145,10 @@ body {
 
 .sr-only-focusable:not(:focus) {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Previsto / sem dado: listras diagonais suaves */
+.hachura {
+  background-image: repeating-linear-gradient(135deg, rgb(28 28 30 / 0.10) 0 2px, transparent 2px 8px);
+  background-color: var(--md-sys-color-surface-container-low);
 }

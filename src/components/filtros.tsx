@@ -17,7 +17,7 @@ export function Filtros({ mes, comparar, opcoesMes, rotuloAnterior, rotuloPeriod
   ];
   return (
     <div className="flex flex-wrap items-end gap-4">
-      <label className="relative flex h-14 w-full flex-col justify-center rounded border border-outline bg-surface-lowest pl-4 pr-10 focus-within:outline-3 focus-within:outline-primary sm:w-80">
+      <label className="relative flex h-14 w-full flex-col justify-center rounded-full bg-surface-lowest pl-6 pr-12 shadow-soft focus-within:outline-3 focus-within:outline-primary sm:w-[22rem]">
         <span className="text-body-sm text-on-surface-variant">Período</span>
         <select
           value={mes}
@@ -26,14 +26,14 @@ export function Filtros({ mes, comparar, opcoesMes, rotuloAnterior, rotuloPeriod
         >
           {opcoesMes.map((o) => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}
         </select>
-        <Icon name="arrow_drop_down" className="pointer-events-none absolute right-3 text-on-surface-variant" />
+        <Icon name="arrow_drop_down" className="pointer-events-none absolute right-5 text-on-surface-variant" />
       </label>
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <span id="comparar-rotulo" className="text-body-sm text-on-surface-variant">Comparar com</span>
-        <div role="group" aria-labelledby="comparar-rotulo" className="flex min-h-10 overflow-hidden rounded-full border border-outline">
+        <span id="comparar-rotulo" className="pl-4 text-body-sm text-on-surface-variant">Comparar com</span>
+        <div role="group" aria-labelledby="comparar-rotulo" className="flex min-h-12 gap-1 rounded-full bg-surface-high p-1">
           {seg.map((s, i) => {
             const ativo = comparar === s.id;
-            const cls = `state-layer flex flex-1 items-center justify-center gap-2 px-4 py-2 text-center text-label-lg sm:flex-none ${i ? "border-l border-outline" : ""} ${ativo ? "bg-secondary-container text-on-secondary-container" : "text-on-surface"}`;
+            const cls = `state-layer flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-label-lg sm:flex-none ${ativo ? "bg-primary text-on-primary" : "text-on-surface"}`;
             return s.desabilitado ? (
               <span key={s.id} aria-disabled className={`${cls} opacity-40`} title="Dezembro ainda não acabou: só dá para comparar o mesmo período.">{s.texto}</span>
             ) : (

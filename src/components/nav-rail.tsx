@@ -15,9 +15,9 @@ export function NavRail() {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-20 items-center justify-around border-t border-outline-variant bg-surface-lowest sm:sticky sm:top-0 sm:h-dvh sm:w-20 sm:flex-col sm:justify-start sm:gap-3 sm:border-r sm:border-t-0 sm:pt-6"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-20 items-center justify-around bg-surface-lowest shadow-soft sm:sticky sm:top-0 sm:h-dvh sm:w-20 sm:flex-col sm:justify-start sm:w-24 sm:gap-4 sm:pt-6"
     >
-      <div aria-hidden className="mb-3 hidden size-12 items-center justify-center rounded-[14px] bg-primary font-display text-headline-sm text-on-primary sm:flex">
+      <div aria-hidden className="mb-3 hidden size-12 items-center justify-center rounded-2xl bg-primary font-display text-headline-sm text-on-primary sm:flex">
         A
       </div>
       {ITENS.map((i) => {
@@ -30,8 +30,8 @@ export function NavRail() {
             className="group flex min-h-12 w-20 flex-col items-center gap-1 rounded-lg py-1 text-label-md"
           >
             <span
-              className={`state-layer relative flex h-8 w-14 items-center justify-center rounded-full ${
-                ativo ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant"
+              className={`state-layer relative flex h-10 w-14 items-center justify-center rounded-full ${
+                ativo ? "bg-primary text-on-primary" : "text-on-surface-variant"
               }`}
             >
               <Icon name={i.icon} />

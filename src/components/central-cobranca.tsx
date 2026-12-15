@@ -9,9 +9,9 @@ type Ordem = "valor" | "idade";
 const CHAVE = "aurora:cobranca:v1";
 
 const FAIXA_COR: Record<Faixa, string> = {
-  "0-15": "bg-primary-container",
-  "16-30": "bg-secondary-container",
-  "31-60": "bg-warning-container",
+  "0-15": "bg-surface-highest",
+  "16-30": "bg-tertiary",
+  "31-60": "bg-[#d9a400]",
   "60+": "bg-warning",
 };
 
@@ -86,23 +86,23 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <section aria-labelledby="t-idade" className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 xl:col-span-8">
-          <h2 id="t-idade" className="font-display text-title-md font-semibold">Há quanto tempo o dinheiro está parado</h2>
+        <section aria-labelledby="t-idade" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-6 shadow-soft sm:p-7 xl:col-span-8">
+          <h2 id="t-idade" className="font-display text-title-lg font-medium">Há quanto tempo o dinheiro está parado</h2>
           <div aria-hidden className="flex h-4 overflow-hidden rounded-full">
             {faixas.map((f) => <div key={f.id} className={FAIXA_COR[f.id]} style={{ width: `${(f.valor / totalGeral) * 100}%` }} />)}
           </div>
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {faixas.map((f) => (
               <li key={f.id} className="flex flex-col gap-0.5">
-                <span className="flex items-center gap-1.5 text-body-sm text-on-surface-variant"><span aria-hidden className={`size-3 rounded-[3px] ${FAIXA_COR[f.id]}`} />{f.nome}</span>
+                <span className="flex items-center gap-1.5 text-body-sm text-on-surface-variant"><span aria-hidden className={`size-3 rounded-full ${FAIXA_COR[f.id]}`} />{f.nome}</span>
                 <span className="font-display text-title-lg font-semibold tabular-nums">{mil(f.valor)}</span>
                 <span className="text-body-sm text-on-surface-variant">{f.qtd} consultas</span>
               </li>
             ))}
           </ul>
         </section>
-        <section aria-labelledby="t-prof" className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-5 sm:p-6 xl:col-span-4">
-          <h2 id="t-prof" className="font-display text-title-md font-semibold">Por profissional</h2>
+        <section aria-labelledby="t-prof" className="flex flex-col gap-3 rounded-3xl bg-surface-lowest p-6 shadow-soft sm:p-7 xl:col-span-4">
+          <h2 id="t-prof" className="font-display text-title-lg font-medium">Por profissional</h2>
           <ul className="flex flex-col gap-3">
             {porProf.map(([n, v]) => (
               <li key={n} className="flex flex-col gap-1">
@@ -115,7 +115,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
         </section>
       </div>
 
-      <section className="flex items-start gap-3 rounded-xl bg-tertiary-container p-4 text-on-tertiary-container sm:items-center" aria-label="Dica">
+      <section className="flex items-start gap-3 rounded-3xl bg-tertiary-container p-5 text-on-tertiary-container sm:items-center sm:px-7" aria-label="Dica">
         <Icon name="lightbulb" />
         <p className="flex-1 text-body-md">
           <strong>{comConsulta} dos {totalPacientes} pacientes</strong> já têm consulta marcada. Dá para cobrar no balcão, antes do atendimento.
@@ -123,12 +123,12 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
         <button type="button" className={btnClass("text", "text-on-tertiary-container")} onClick={() => setFiltro("consulta")}>Ver esses pacientes</button>
       </section>
 
-      <section aria-labelledby="t-lista" className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-6">
+      <section aria-labelledby="t-lista" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h2 id="t-lista" className="font-display text-title-md font-semibold">Consultas a cobrar <span className="font-normal text-on-surface-variant">({visiveis.length})</span></h2>
+          <h2 id="t-lista" className="font-display text-title-lg font-medium">Consultas a cobrar <span className="font-normal text-on-surface-variant">({visiveis.length})</span></h2>
           <label className="flex items-center gap-2 text-body-md">
             Ordenar por
-            <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} className="h-10 rounded border border-outline bg-surface-lowest px-3">
+            <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} className="h-10 rounded-full bg-surface-container px-4">
               <option value="valor">Maior valor</option>
               <option value="idade">Mais antigas</option>
             </select>
@@ -139,7 +139,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
             const on = filtro === f.id;
             return (
               <button key={String(f.id)} type="button" aria-pressed={on} onClick={() => setFiltro(f.id as typeof filtro)}
-                className={`state-layer inline-flex h-8 items-center gap-2 rounded-lg text-label-lg ${on ? "bg-secondary-container pl-2 pr-4 text-on-secondary-container" : "border border-outline-variant px-4 text-on-surface-variant"}`}>
+                className={`state-layer inline-flex h-9 items-center gap-2 rounded-full text-label-lg ${on ? "bg-primary pl-3 pr-4 text-on-primary" : "bg-surface-container px-4 text-on-surface"}`}>
                 {on && <Icon name="check" size={18} />}
                 {f.nome}
               </button>
@@ -164,7 +164,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
                   {s === "cobrado" && <Badge tone="positive" icon="send">Cobrado</Badge>}
                   {s === "pago" && <Badge tone="positive" icon="check">Pago</Badge>}
                 </div>
-                <span className="font-display text-title-md font-semibold tabular-nums md:text-right">{brl(i.valor)}</span>
+                <span className="font-display text-title-lg font-medium tabular-nums md:text-right">{brl(i.valor)}</span>
                 <div className="flex gap-1 md:justify-end">
                   {s !== "pago" ? (
                     <>
@@ -213,7 +213,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 sm:bottom-6">
         {snack && (
-          <div className="pointer-events-auto flex min-h-12 w-full max-w-md items-center gap-3 rounded bg-inverse-surface pl-4 pr-2 text-inverse-on-surface shadow-lg">
+          <div className="pointer-events-auto flex min-h-12 w-full max-w-md items-center gap-3 rounded-2xl bg-inverse-surface pl-5 pr-2 text-inverse-on-surface shadow-lg">
             <span className="flex-1 py-3 text-body-md">{snack.msg}</span>
             {snack.desfazer && (
               <button type="button" className="state-layer h-10 rounded px-3 text-label-lg text-inverse-primary" onClick={() => { snack.desfazer?.(); setSnack(null); }}>Desfazer</button>
@@ -241,7 +241,7 @@ function Dialog({ titulo, children, onFechar }: { titulo: string; children: Reac
   }, []);
   return (
     <dialog ref={ref} onClose={onFechar} aria-labelledby="dlg-titulo"
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-[28px] bg-surface-high p-6 text-on-surface backdrop:bg-black/40">
+      className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-[28px] bg-surface p-7 text-on-surface backdrop:bg-black/40">
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
           <h2 id="dlg-titulo" className="flex-1 font-display text-headline-sm font-medium">{titulo}</h2>
@@ -272,11 +272,11 @@ function DialogCobrar({ paciente, itens, onFechar, onCobrado, onPago }: {
       <p className="text-body-md text-on-surface-variant">{itens.length} {itens.length > 1 ? "consultas" : "consulta"} · <strong className="text-on-surface">{brl(total)}</strong>{prox ? ` · próxima consulta ${diaSemana(prox.data)} ${dataBR(prox.data)}` : ""}</p>
       <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
         Mensagem de WhatsApp (pode editar)
-        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={9} className="rounded border border-outline bg-surface-lowest p-3 text-body-md text-on-surface" />
+        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={9} className="rounded-2xl bg-surface-lowest p-4 text-body-md text-on-surface" />
       </label>
       <div className="flex flex-col gap-1">
         <span className="text-body-sm text-on-surface-variant">Pix copia e cola (exemplo, sem chave real)</span>
-        <div className="flex items-center gap-2 rounded border border-outline-variant bg-surface-lowest p-2">
+        <div className="flex items-center gap-2 rounded-2xl bg-surface-lowest p-2 pl-4">
           <Icon name="qr_code" className="text-on-surface-variant" />
           <code className="min-w-0 flex-1 truncate text-body-sm">{pix}</code>
           <button type="button" className={btnClass("text")} onClick={() => copiar(pix, "pix")}><Icon name="content_copy" size={18} />Copiar</button>

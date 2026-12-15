@@ -37,7 +37,7 @@ async function AReceber({ searchParams }: { searchParams: PageProps<"/a-receber"
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <p className="text-body-md text-on-surface-variant">Dinheiro de consultas já realizadas e ainda não pagas</p>
-        <h1 className="font-display text-headline-md font-semibold">A receber: {mil(total)}</h1>
+        <h1 className="font-display text-[2.5rem] font-medium leading-[3rem] tracking-tight">A receber: {mil(total)}</h1>
         <p className="max-w-3xl text-body-lg text-on-surface-variant">
           {itens.length} consultas de {devs.length} pacientes, sem forma de pagamento registrada. Equivale a {pct(total / fatNov, false)} do faturamento de novembro.
           É serviço já entregue: dá para cobrar hoje.

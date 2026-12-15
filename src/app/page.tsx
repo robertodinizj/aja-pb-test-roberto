@@ -88,7 +88,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
           <p className="text-body-md text-on-surface-variant">Clínica Aurora · hoje, {diaSemana(HOJE)} {dataBR(HOJE)}/2026</p>
-          <h1 className="font-display text-headline-md font-semibold">{emCurso ? `Como está ${nomeMes(mes)} até agora` : `Como foi ${nomeMes(mes)}`}</h1>
+          <h1 className="font-display text-[2.5rem] font-medium leading-[3rem] tracking-tight">{emCurso ? `Como está ${nomeMes(mes)} até agora` : `Como foi ${nomeMes(mes)}`}</h1>
         </div>
         <Filtros
           mes={mes}
@@ -100,11 +100,11 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         />
       </header>
 
-      <section aria-label="Resumo do período" className="flex gap-4 rounded-2xl bg-secondary-container p-5 text-on-secondary-container sm:p-6">
-        <Icon name="query_stats" size={32} className="hidden sm:block" />
+      <section aria-label="Resumo do período" className={`flex gap-4 rounded-3xl p-6 sm:p-7 ${vFat < 0 ? "bg-error-container text-on-error-container" : "bg-success-container text-on-success-container"}`}>
+        <span className={`hidden size-12 shrink-0 items-center justify-center rounded-full text-white sm:flex ${vFat < 0 ? "bg-error" : "bg-success"}`}><Icon name={vFat < 0 ? "trending_down" : "trending_up"} size={26} /></span>
         <div className="flex flex-col gap-2">
           <p className="font-display text-headline-sm font-medium">{frase}</p>
-          <p className="text-body-lg">{leitura}</p>
+          <p className="text-body-lg text-on-surface">{leitura}</p>
         </div>
       </section>
 
@@ -129,8 +129,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
           <Legenda itens={[
             { cor: "bg-primary", texto: `${NAtual} (selecionado)` },
             { cor: "bg-tertiary", texto: `${NomeMes(ant)} (comparação)` },
-            ...(mes !== "2026-12" ? [{ cor: "bg-outline", texto: ateDia ? "Dezembro (1 a 11)" : "Dezembro realizado" }] : [{ cor: "bg-outline", texto: "Outubro" }]),
-            ...(!ateDia ? [{ cor: "bg-primary-container", texto: "Dezembro previsto", tracejado: true }] : []),
+            ...(mes !== "2026-12" ? [{ cor: "bg-surface-highest", texto: ateDia ? "Dezembro (1 a 11)" : "Dezembro realizado" }] : [{ cor: "bg-surface-highest", texto: "Outubro" }]),
+            ...(!ateDia ? [{ cor: "", texto: "Dezembro previsto", tracejado: true }] : []),
           ]} />
           <GraficoMeses barras={barras} legenda={`Faturamento por mês${recorte}`} />
         </Card>
@@ -168,8 +168,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         </Card>
       </div>
 
-      <section aria-labelledby="t-faltas" className="flex flex-col gap-4 rounded-xl bg-surface-low px-5 py-4 sm:flex-row sm:items-center sm:gap-8 sm:px-6">
-        <Icon name="event_busy" className="hidden text-on-surface-variant sm:block" />
+      <section aria-labelledby="t-faltas" className="flex flex-col gap-4 rounded-3xl bg-surface-lowest p-6 shadow-soft sm:flex-row sm:items-center sm:gap-8 sm:px-7">
+        <span className="hidden size-12 shrink-0 items-center justify-center rounded-full bg-surface-container sm:flex"><Icon name="event_busy" /></span>
         <div className="flex flex-1 flex-col gap-0.5">
           <h2 id="t-faltas" className="font-display text-title-sm font-medium">Faltas e cancelamentos em {nomeMes(mes)}{recorte}</h2>
           <p className="text-body-sm text-on-surface-variant">{mil(a.valorPerdido)} em horários que não viraram atendimento ({nAnt}: {mil(b.valorPerdido)}). Próximo passo: confirmação automática na véspera.</p>
@@ -185,7 +185,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         </dl>
       </section>
 
-      <h2 className="mt-6 font-display text-title-lg font-semibold">Pacientes e canais</h2>
+      <h2 className="mt-8 font-display text-headline-sm font-medium">Pacientes e canais</h2>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-8" title="Agenda dos próximos 7 dias"
@@ -224,14 +224,14 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
                 <li key={m} className="flex flex-col gap-1">
                   <span className="flex justify-between text-body-sm"><span>{NomeMes(m)}{mesEmCurso(m) ? " (até 11/12)" : ""}</span><span className="text-on-surface-variant">{v.novos} novos · {v.recorrentes} recorrentes</span></span>
                   <div aria-hidden className="flex h-2.5 overflow-hidden rounded-full bg-surface-container">
-                    <div className="bg-primary-container" style={{ width: `${(v.novos / t) * 100}%` }} />
+                    <div className="bg-tertiary" style={{ width: `${(v.novos / t) * 100}%` }} />
                     <div className="bg-primary" style={{ width: `${(v.recorrentes / t) * 100}%` }} />
                   </div>
                 </li>
               );
             })}
           </ul>
-          <Legenda itens={[{ cor: "bg-primary-container", texto: "Novos" }, { cor: "bg-primary", texto: "Recorrentes" }]} />
+          <Legenda itens={[{ cor: "bg-tertiary", texto: "Novos" }, { cor: "bg-primary", texto: "Recorrentes" }]} />
           <p className="text-body-sm text-on-surface-variant">Outubro aparece com muitos “novos” porque é o primeiro mês da base.</p>
         </Card>
       </div>
