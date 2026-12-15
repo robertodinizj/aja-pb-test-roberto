@@ -8,7 +8,7 @@ export function Card({ title, subtitle, children, className = "", action, as: Ta
 }) {
   const hid = id ?? `t-${title.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}`;
   return (
-    <Tag aria-labelledby={hid} className={`flex flex-col gap-4 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7 ${className}`}>
+    <Tag data-camada={`Card · ${title}`} aria-labelledby={hid} className={`flex flex-col gap-4 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7 ${className}`}>
       <header className="flex items-start gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={hid} className="font-display text-title-lg font-medium">{title}</h2>

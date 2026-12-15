@@ -13,6 +13,7 @@ export function Icon({ name, size = 24, className = "", label }: { name: IconNam
       role={label ? "img" : undefined}
       aria-label={label}
       focusable="false"
+      data-icone={name}
     >
       <path d={ICONS[name]} />
     </svg>

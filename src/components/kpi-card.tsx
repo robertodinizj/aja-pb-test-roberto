@@ -19,8 +19,8 @@ export function KpiCard({ icon, label, value, delta, note, href, attention = fal
     </>
   );
   return href ? (
-    <Link href={href} className={`state-layer ${base}`}>{body}</Link>
+    <Link data-camada={`KPI · ${label}`} href={href} className={`state-layer ${base}`}>{body}</Link>
   ) : (
-    <div className={base}>{body}</div>
+    <div data-camada={`KPI · ${label}`} className={base}>{body}</div>
   );
 }
