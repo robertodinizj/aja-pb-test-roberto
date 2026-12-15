@@ -6,7 +6,7 @@ import {
 type Comparar = "anterior" | "periodo";
 import { Card, Badge, LinkButton, btnClass } from "@/components/ui";
 import { GraficoMeses, Legenda, BarrasComparadas, type Barra } from "@/components/charts";
-import { SeletorPeriodo, AlternarComparacao } from "@/components/periodo";
+import { SeletorPeriodo } from "@/components/periodo";
 import { Desempenho } from "@/components/desempenho";
 import { Agenda } from "@/components/agenda";
 import Link from "next/link";
@@ -104,9 +104,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
         <section aria-labelledby="t-fat" data-camada="Card · Faturamento" className="flex flex-col gap-5 rounded-3xl bg-surface-lowest p-5 shadow-soft sm:p-7 lg:col-span-8">
           <header className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="t-fat" className="flex items-center gap-2 text-label-lg text-on-surface-variant"><Icon name="payments" size={20} />Faturado em {nomeMes(mes)}{recorte}</h2>
-            <AlternarComparacao opcoes={[
-              { texto: `vs ${nAnt}`, href: emCurso ? undefined : url(mes, "anterior"), ativo: comparar === "anterior", dica: "Dezembro ainda não acabou: compare o mesmo período." },
-              { texto: `vs 1 a ${DIA_HOJE} de ${nAnt}`, href: url(mes, "periodo"), ativo: comparar === "periodo" },
+            <SeletorPeriodo id="comparar" titulo="Comparar com" compacto atual={comparar} opcoes={[
+              ...(emCurso ? [] : [{ valor: "anterior", rotulo: NomeMes(ant), detalhe: "mês inteiro", href: url(mes, "anterior") }]),
+              { valor: "periodo", rotulo: `1 a ${DIA_HOJE} de ${nAnt}`, detalhe: "mesmo período", href: url(mes, "periodo") },
             ]} />
           </header>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
