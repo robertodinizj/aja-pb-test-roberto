@@ -31,13 +31,6 @@ const NOME_PACIENTE = new Map<string, string>();
     NOME_PACIENTE.set(cod, nome);
   });
 }
-/** Telefone fictício (não real) só para a demonstração de contato. */
-export const telefoneFicticio = (nome: string) => {
-  let h = 0; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) % 100000000;
-  const n = String(90000000 + (h % 9999999)).padStart(8, "0");
-  return `(85) 9${n.slice(0, 4)}-${n.slice(4)}`;
-};
-
 export const CONSULTAS: Consulta[] = (raw.consultas as Consulta[])
   .map((c) => ({ ...c, paciente: NOME_PACIENTE.get(c.paciente) ?? c.paciente }))
   .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
@@ -95,8 +88,8 @@ export function faturamentoPor(m: string, campo: "origem" | "profissional" | "pr
 
 export const variacao = (atual: number, anterior: number) => (anterior ? (atual - anterior) / anterior : 0);
 
-/** Número da visita de cada consulta (1ª, 2ª...), contando só consultas realizadas antes dela. */
-export function numeroDaVisita() {
+/** Número da visita de cada consulta (1ª, 2ª...), contando só consultas realizadas antes dela. Calculado uma vez. */
+const NUMERO_VISITA = (() => {
   const feitas = new Map<string, number>();
   const n = new Map<string, number>();
   for (const c of CONSULTAS) {
@@ -104,7 +97,7 @@ export function numeroDaVisita() {
     if (c.status === "realizada") feitas.set(c.paciente, (feitas.get(c.paciente) ?? 0) + 1);
   }
   return n;
-}
+})();
 
 /** Novos x recorrentes por mês (consultas realizadas). A base começa em out/2026. */
 export function novosRecorrentes() {
@@ -156,17 +149,6 @@ export function canaisDeAquisicao() {
     .sort((a, b) => b.receita - a.receita);
 }
 
-/** Próximas consultas agendadas (a partir de amanhã), com número da visita. */
-export function agenda(dias = 7) {
-  const n = numeroDaVisita();
-  const ini = new Date(HOJE + "T12:00:00Z");
-  const fim = new Date(ini.getTime() + dias * 864e5).toISOString().slice(0, 10);
-  return CONSULTAS.filter((c) => c.status === "agendada" && c.data > HOJE && c.data <= fim).map((c) => ({
-    ...c,
-    visita: n.get(c.id) ?? 1,
-  }));
-}
-
 export type Faixa = "0-15" | "16-30" | "31-60" | "60+";
 export const FAIXAS: { id: Faixa; nome: string }[] = [
   { id: "0-15", nome: "0 a 15 dias" },
@@ -176,7 +158,7 @@ export const FAIXAS: { id: Faixa; nome: string }[] = [
 ];
 
 /** Tela 2: consultas realizadas e não pagas, com idade e próxima consulta do paciente. */
-export function aReceber() {
+function calcularAReceber() {
   const h = new Date(HOJE).getTime();
   const proxima = new Map<string, Consulta>();
   for (const c of CONSULTAS) if (c.status === "agendada" && c.data > HOJE && !proxima.has(c.paciente)) proxima.set(c.paciente, c);
@@ -189,12 +171,15 @@ export function aReceber() {
     })
     .sort((a, b) => b.valor - a.valor || b.dias - a.dias);
 }
-export type ItemAReceber = ReturnType<typeof aReceber>[number];
+const A_RECEBER = calcularAReceber();
+/** Dados estáticos: a lista é calculada uma vez e devolvida como cópia rasa. */
+export const aReceber = () => [...A_RECEBER];
+export type ItemAReceber = (typeof A_RECEBER)[number];
 
 /** Agrupa a dívida por paciente (para "quem cobrar primeiro"). */
 export function devedores() {
   const r = new Map<string, { paciente: string; valor: number; consultas: number; maisAntiga: number; proxima: ItemAReceber["proximaConsulta"] }>();
-  for (const i of aReceber()) {
+  for (const i of A_RECEBER) {
     const d = r.get(i.paciente) ?? { paciente: i.paciente, valor: 0, consultas: 0, maisAntiga: 0, proxima: i.proximaConsulta };
     d.valor += i.valor;
     d.consultas++;
@@ -204,12 +189,9 @@ export function devedores() {
   return [...r.values()].sort((a, b) => b.valor - a.valor);
 }
 
-export { brl, mil, pct, dataBR, diaSemana, brlCentavos } from "./format";
-
-
 /** Consultas no formato que a agenda (cliente) usa, com o número da visita. */
 export function consultasAgenda() {
-  const n = numeroDaVisita();
-  return CONSULTAS.map((c) => ({ id: c.id, data: c.data, hora: c.hora, paciente: c.paciente, procedimento: c.procedimento, profissional: c.profissional, valor: c.valor, status: c.status, pago: c.pago, origem: c.origem, visita: n.get(c.id) ?? 1 }));
+  return CONSULTAS.map(({ id, data, hora, paciente, procedimento, profissional, valor, status, pago, origem }) =>
+    ({ id, data, hora, paciente, procedimento, profissional, valor, status, pago, origem, visita: NUMERO_VISITA.get(id) ?? 1 }));
 }
 export type ConsultaAgenda = ReturnType<typeof consultasAgenda>[number];

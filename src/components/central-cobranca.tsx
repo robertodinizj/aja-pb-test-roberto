@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { brl, dataBR, diaSemana, mil, pct } from "@/lib/format";
+import { brl, brlCentavos, dataBR, diaSemana, gravarLocal, lerLocal, mil, pct } from "@/lib/format";
 import type { Faixa, ItemAReceber } from "@/lib/metrics";
 import { Icon } from "./icon";
 import { Badge, btnClass } from "./ui";
@@ -8,7 +8,7 @@ import { Badge, btnClass } from "./ui";
 type Estado = "pendente" | "cobrado" | "pago";
 type Ordem = "valor" | "idade";
 const CHAVE = "aurora:cobranca:v2";
-const brlCent = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 }).split(",");
+const ehEstado = (v: unknown): v is Estado => v === "pendente" || v === "cobrado" || v === "pago";
 
 const FAIXA_COR: Record<Faixa, string> = {
   "0-15": "bg-surface-highest",
@@ -33,17 +33,19 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
   const [confirmarLote, setConfirmarLote] = useState(false);
   const [snack, setSnack] = useState<{ msg: string; desfazer?: () => void } | null>(null);
 
-  // Persistência local (protótipo, sem backend)
+  // Persistência local (protótipo, sem backend). Só grava depois de ler, para não apagar o que já estava salvo.
+  const primeiraGravacao = useRef(true);
   useEffect(() => {
-    try {
-      const s = localStorage.getItem(CHAVE);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (s) setEstado(JSON.parse(s));
-    } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEstado(lerLocal(CHAVE, ehEstado));
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (abrirPaciente) setCobrando(abrirPaciente);
   }, [abrirPaciente]);
   useEffect(() => {
-    localStorage.setItem(CHAVE, JSON.stringify(estado));
+    if (primeiraGravacao.current) { primeiraGravacao.current = false; return; }
+    gravarLocal(CHAVE, estado);
   }, [estado]);
   useEffect(() => {
     if (!snack) return;
@@ -57,6 +59,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
   const recebido = itens.filter((i) => st(i.id) === "pago").reduce((s, i) => s + i.valor, 0);
   const lote = abertos.filter((i) => i.dias > 30 && st(i.id) === "pendente");
   const totalGeral = itens.reduce((s, i) => s + i.valor, 0);
+  const [reais, centavos] = brlCentavos(totalAberto).split(",");
 
   const visiveis = useMemo(() => {
     const x = itens.filter((i) => (filtro === null ? true : filtro === "consulta" ? !!i.proximaConsulta : i.faixa === filtro));
@@ -81,7 +84,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
           <h2 id="t-total" className="flex items-center gap-2 text-label-lg"><Icon name="schedule" size={20} className="text-warning" />Em aberto de consultas já feitas</h2>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <p className="font-display font-medium tracking-tight tabular-nums" aria-live="polite">
-              <span className="text-[2.75rem] leading-none sm:text-[3.5rem]">{brlCent(totalAberto)[0]}</span><span className="text-[1.5rem] opacity-70">,{brlCent(totalAberto)[1]}</span>
+              <span className="text-[2.75rem] leading-none sm:text-[3.5rem]">{reais}</span><span className="text-[1.5rem] opacity-70">,{centavos}</span>
             </p>
             <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/60 py-1 pl-2 pr-3 text-label-lg font-medium">
               {pct(totalAberto / faturamentoNovembro, false)} <span className="font-normal">do faturamento de novembro</span>
@@ -160,7 +163,7 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
           </label>
         </div>
         <div role="group" aria-label="Filtrar" className="flex flex-wrap gap-2">
-          {[{ id: null, nome: "Todas" }, ...FILTROS].map((f) => {
+          {[{ id: null, nome: "Todas" }, { id: "consulta" as const, nome: "Tem consulta marcada" }, ...faixas].map((f) => {
             const on = filtro === f.id;
             return (
               <button key={String(f.id)} type="button" aria-pressed={on} onClick={() => setFiltro(f.id as typeof filtro)}
@@ -253,14 +256,6 @@ export function CentralCobranca({ itens, faixas, porProf, comConsulta, totalPaci
     </>
   );
 }
-
-const FILTROS: { id: Faixa | "consulta"; nome: string }[] = [
-  { id: "consulta", nome: "Tem consulta marcada" },
-  { id: "0-15", nome: "0 a 15 dias" },
-  { id: "16-30", nome: "16 a 30 dias" },
-  { id: "31-60", nome: "31 a 60 dias" },
-  { id: "60+", nome: "Mais de 60 dias" },
-];
 
 function Dialog({ titulo, children, onFechar }: { titulo: string; children: React.ReactNode; onFechar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);

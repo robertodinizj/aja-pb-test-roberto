@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, Poppins } from "next/font/google";
 import { NavRail } from "@/components/nav-rail";
+import { aReceber } from "@/lib/metrics";
 import "./globals.css";
 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: ["500", "600"] });
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <div className="flex min-h-dvh flex-col sm:flex-row">
-          <NavRail />
+          <NavRail aReceber={aReceber().length} />
           <main id="conteudo" className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-8 sm:pb-12 sm:pt-8 2xl:px-12">
             <div className="w-full">{children}</div>
           </main>

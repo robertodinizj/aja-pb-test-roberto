@@ -10,4 +10,28 @@ export const brlCentavos = (n: number) => n.toLocaleString("pt-BR", { style: "cu
 export const DIAS_LONGOS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 export const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 export const somaDias = (iso: string, n: number) => new Date(new Date(iso + "T12:00:00Z").getTime() + n * 864e5).toISOString().slice(0, 10);
+/** Telefone fictício (não real), estável por nome, só para a demonstração de contato. */
+export const telefoneFicticio = (nome: string) => {
+  let h = 0;
+  for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) % 100000000;
+  const n = String(90000000 + (h % 9999999)).padStart(8, "0");
+  return `(85) 9${n.slice(0, 4)}-${n.slice(4)}`;
+};
 export const diaDaSemana = (iso: string) => new Date(iso + "T12:00:00Z").getUTCDay();
+
+/** Lê um objeto salvo no navegador e mantém só as entradas válidas (dado local pode estar corrompido ou ter sido editado). */
+export function lerLocal<T>(chave: string, valido: (v: unknown) => v is T): Record<string, T> {
+  try {
+    const bruto: unknown = JSON.parse(localStorage.getItem(chave) ?? "{}");
+    if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return {};
+    return Object.fromEntries(Object.entries(bruto).filter(([k, v]) => /^c\d{4}$/.test(k) && valido(v))) as Record<string, T>;
+  } catch {
+    return {};
+  }
+}
+/** Grava sem quebrar a tela se o armazenamento estiver cheio ou bloqueado (ex.: navegação privada). */
+export function gravarLocal(chave: string, valor: unknown) {
+  try {
+    localStorage.setItem(chave, JSON.stringify(valor));
+  } catch {}
+}

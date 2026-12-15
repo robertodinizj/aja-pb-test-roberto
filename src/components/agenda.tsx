@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ConsultaAgenda } from "@/lib/metrics";
-import { brl, dataBR, DIAS_LONGOS, DIAS_SEMANA, MESES_CURTOS, somaDias, diaDaSemana } from "@/lib/format";
+import { brl, dataBR, DIAS_LONGOS, DIAS_SEMANA, MESES_CURTOS, somaDias, diaDaSemana, telefoneFicticio, lerLocal, gravarLocal } from "@/lib/format";
 import { Icon } from "./icon";
 import { btnClass } from "./ui";
 
@@ -12,6 +12,13 @@ const LINHA = 34; // px por meia hora
 const PROFS = ["Dra. Helena", "Dr. Rafael", "Dra. Bianca"];
 const STATUS: Record<ConsultaAgenda["status"], string> = { agendada: "Agendada", realizada: "Realizada", faltou: "Faltou", cancelada: "Cancelada" };
 
+const ehAjuste = (v: unknown): v is Ajuste => {
+  if (!v || typeof v !== "object") return false;
+  const a = v as Record<string, unknown>;
+  return (a.data === undefined || (typeof a.data === "string" && /^2026-\d{2}-\d{2}$/.test(a.data)))
+    && (a.hora === undefined || (typeof a.hora === "string" && HORAS.includes(a.hora)))
+    && (a.status === undefined || (typeof a.status === "string" && Object.hasOwn(STATUS, a.status)));
+};
 const maiuscula = (t: string) => t[0].toUpperCase() + t.slice(1);
 const inicioSemana = (iso: string) => somaDias(iso, -((diaDaSemana(iso) + 6) % 7)); // segunda
 const dataLonga = (iso: string) => `${maiuscula(DIAS_LONGOS[diaDaSemana(iso)])}, ${Number(iso.slice(8, 10))} de ${MESES_CURTOS[Number(iso.slice(5, 7)) - 1]}`;
@@ -24,9 +31,9 @@ export function Agenda({ consultas, hoje, min, max }: { consultas: ConsultaAgend
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    try { setAjustes(JSON.parse(localStorage.getItem(CHAVE) ?? "{}")); } catch {}
+    setAjustes(lerLocal(CHAVE, ehAjuste));
   }, []);
-  const salvar = (novo: Record<string, Ajuste>) => { setAjustes(novo); localStorage.setItem(CHAVE, JSON.stringify(novo)); };
+  const salvar = (novo: Record<string, Ajuste>) => { setAjustes(novo); gravarLocal(CHAVE, novo); };
   useEffect(() => { if (!snack) return; const t = setTimeout(() => setSnack(null), 8000); return () => clearTimeout(t); }, [snack]);
 
   const todas = useMemo(() => consultas.map((c) => ({ ...c, ...ajustes[c.id] })), [consultas, ajustes]);
@@ -186,7 +193,7 @@ function FichaPaciente({ consulta, todas, hoje, min, max, onFechar, onRemarcar, 
   const editavel = consulta?.status === "agendada" && consulta.data >= hoje;
   const ocupados = new Set(todas.filter((c) => consulta && c.data === novaData && c.profissional === consulta.profissional && c.status !== "cancelada" && c.id !== consulta.id).map((c) => c.hora));
   const livres = HORAS.filter((h) => !ocupados.has(h));
-  const tel = consulta ? telefone(consulta.paciente) : "";
+  const tel = consulta ? telefoneFicticio(consulta.paciente) : "";
 
   return (
     <dialog ref={ref} onClose={onFechar} aria-labelledby="ficha-nome"
@@ -257,7 +264,7 @@ function FichaPaciente({ consulta, todas, hoje, min, max, onFechar, onRemarcar, 
 
           <div className="flex gap-2">
             <a href={`tel:${tel.replace(/\D/g, "")}`} className={btnClass("tonal", "flex-1")}><Icon name="call" size={18} />Ligar</a>
-            <a href={`https://wa.me/?text=${encodeURIComponent(`Olá, ${consulta.paciente.split(" ")[0]}! Aqui é da Clínica Aurora.`)}`} target="_blank" rel="noreferrer" className={btnClass("tonal", "flex-1")}><Icon name="chat" size={18} />WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`Olá, ${consulta.paciente.split(" ")[0]}! Aqui é da Clínica Aurora.`)}`} target="_blank" rel="noopener noreferrer" className={btnClass("tonal", "flex-1")}><Icon name="chat" size={18} />WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>
           </div>
 
           {proximas.length > 0 && (
@@ -288,10 +295,4 @@ function Linha({ c }: { c: C }) {
       </span>
     </li>
   );
-}
-
-function telefone(nome: string) {
-  let h = 0; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) % 100000000;
-  const n = String(90000000 + (h % 9999999)).padStart(8, "0");
-  return `(85) 9${n.slice(0, 4)}-${n.slice(4)}`;
 }

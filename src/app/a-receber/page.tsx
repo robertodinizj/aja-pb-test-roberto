@@ -38,7 +38,7 @@ async function AReceber({ searchParams }: { searchParams: PageProps<"/a-receber"
         <p className="text-body-sm text-on-surface-variant">Consultas já realizadas e ainda sem pagamento registrado</p>
         <h1 className="font-display text-[1.75rem] font-medium leading-9 tracking-tight">A receber</h1>
       </header>
-      <CentralCobranca faturamentoNovembro={fatNov} itens={itens} faixas={faixas} porProf={porProf} comConsulta={comConsulta} totalPacientes={devs.length} abrirPaciente={typeof sp.cobrar === "string" ? sp.cobrar : null} />
+      <CentralCobranca faturamentoNovembro={fatNov} itens={itens} faixas={faixas} porProf={porProf} comConsulta={comConsulta} totalPacientes={devs.length} abrirPaciente={typeof sp.cobrar === "string" && devs.some((d) => d.paciente === sp.cobrar) ? sp.cobrar : null} />
     </div>
   );
 }

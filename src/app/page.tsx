@@ -1,9 +1,8 @@
 import {
   CONSULTAS, DIA_HOJE, HOJE, MESES, type Mes, NomeMes, nomeMes, mesAnterior, mesEmCurso,
   resumoMes, faturamentoPor, variacao, devedores, aReceber, novosRecorrentes, taxaRetorno, canaisDeAquisicao, consultasAgenda,
-  brl, brlCentavos, mil, pct, dataBR, diaSemana,
 } from "@/lib/metrics";
-type Comparar = "anterior" | "periodo";
+import { brl, brlCentavos, mil, pct, dataBR, diaSemana } from "@/lib/format";
 import { Card, Badge, LinkButton, btnClass } from "@/components/ui";
 import { GraficoMeses, Legenda, BarrasComparadas, type Barra } from "@/components/charts";
 import { SeletorPeriodo } from "@/components/periodo";
@@ -16,6 +15,7 @@ import { Carregando } from "@/components/carregando";
 
 export const metadata = { title: "Dashboard" };
 
+type Comparar = "anterior" | "periodo";
 const ORDEM_ORIGEM = ["Indicação", "Instagram", "Google", "WhatsApp", "Tráfego pago"];
 
 export default function Page({ searchParams }: PageProps<"/">) {
@@ -128,7 +128,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
               ["Procedimentos pagos", String(a.procedimentosPagos), vVol],
               ["Ticket médio", brl(a.ticketMedio), vTic],
               ["Consultas realizadas", String(a.realizadas), variacao(a.realizadas, b.realizadas)],
-              [`${nomeMes(ant)[0].toUpperCase() + nomeMes(ant).slice(1)}${recorte}`, brl(b.faturamento), null],
+              [`${NomeMes(ant)}${recorte}`, brl(b.faturamento), null],
             ].map(([k, v, d]) => (
               <div key={k as string} className="flex flex-col gap-0.5">
                 <dd className="flex items-baseline gap-2 font-display text-[1.375rem] font-medium tabular-nums">
@@ -268,7 +268,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
               const t = v.novos + v.recorrentes || 1;
               return (
                 <li key={m} className="flex flex-col gap-1">
-                  <span className="flex justify-between text-body-sm"><span>{NomeMes(m)}{mesEmCurso(m) ? " (até 11/12)" : ""}</span><span className="text-on-surface-variant">{v.novos} novos · {v.recorrentes} recorrentes</span></span>
+                  <span className="flex justify-between text-body-sm"><span>{NomeMes(m)}{mesEmCurso(m) ? ` (até ${dataBR(HOJE)})` : ""}</span><span className="text-on-surface-variant">{v.novos} novos · {v.recorrentes} recorrentes</span></span>
                   <div aria-hidden className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
                     <div className="rounded-full bg-tertiary" style={{ width: `${(v.novos / t) * 100}%` }} />
                     <div className="rounded-full bg-primary" style={{ width: `${(v.recorrentes / t) * 100}%` }} />
