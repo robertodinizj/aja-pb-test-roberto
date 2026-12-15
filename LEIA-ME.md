@@ -24,8 +24,11 @@ A tela ordena quem cobrar primeiro e destaca os 19 pacientes que já têm consul
 - **Nomes dos pacientes**: são fictícios.
 
 ## Como usei IA
-Utilizei o Claude como principal ferramenta para o desenvolvimento do teste, além da IA do próprio Figma para organizar as telas corretamente, bem como para definir um design system base.
-O Claude foi meu "copiloto" neste teste, onde pude analisar o desafio e trazer minhas propostas, avaliar com o Claude e gerar as versões até chegar na ideal. Primeiro foquei em organizar as informações e depois o visual, buscando referências visuais e direcionando a IA para seguir as minhas definições de design. Não deixei o Claude tomar as decisões, entrando o fator humano nesta etapa. Utilizei o Claude Code para desenvolver a solução em Next.js + Tailwind 4, além de integrar o Figma MCP para desenhar as telas iniciais no Figma.
+Usei o Claude como copiloto em todo o teste e a IA do Figma para organizar as telas e montar um design system base.
+
+Analisei o desafio, levei minhas propostas ao Claude e iteramos até chegar na versão final. Primeiro organizei a informação, depois o visual, sempre a partir de referências que eu trouxe. As decisões foram minhas: qual problema atacar, o que priorizar, a linguagem visual e o que ficou fora do escopo. Quando o resultado não seguia minhas definições, eu corrigia. Por exemplo, rejeitei o primeiro visual e troquei por uma base neutra, com cor só quando tem significado.
+
+Para construir, usei o Claude Code (Next.js + Tailwind 4) e o Figma MCP para desenhar as primeiras telas no Figma.
 
 ## Rodar
 `npm install && npm run dev`. Os cálculos estão em `src/lib/metrics.ts`.
